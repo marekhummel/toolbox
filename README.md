@@ -9,27 +9,32 @@ Install Python 3.14 and Poetry 2.2 or later. Run these commands from the reposit
 ```bash
 poetry env use 3.14
 poetry install
-poetry run python tools/yt_down/main.py --help
+poetry run yt-down --help
 ```
 
-Run scripts from the root so relative paths resolve correctly. Review the paths and
-options in each script first. Several scripts run immediately when imported, and
-the scan editors can rename files or change metadata in place.
+Run commands from the repository root so relative paths resolve correctly.
+Most commands still use the paths and settings in their scripts. Review these
+before running a command, especially those that modify files in place.
 
-## Tools
+## Commands
 
-| Script or directory | Purpose and prerequisites |
+Prefix each command with `poetry run`.
+
+| Command | Purpose and prerequisites |
 | --- | --- |
-| [bookmarks.py](tools/bookmarks.py) | Read a Firefox bookmarks export. Set the input filename in the script. |
-| [canteen.py](tools/canteen.py) | Look up canteen menus. |
-| [gmail_attachments.py](tools/gmail_attachments.py) | Download attachments to `_out/gmail/`. Put the Google OAuth client file in `_creds/client_secret.json` before authorising access. |
-| [img_scan_edit](tools/img_scan_edit/) | Crop, rename and edit dates and titles on scanned images. |
-| [insta_saved.py](tools/insta_saved.py) | Download saved posts to `_out/instagram/` using a local Firefox session. |
-| [merge_mp4.py](tools/merge_mp4.py) and [video_shrink.py](tools/video_shrink.py) | Merge audio and video or reduce video size. Install FFmpeg on your PATH. |
-| [pdf_util.py](tools/pdf_util.py) | Manipulate PDFs and images. PDF rendering requires Poppler. |
-| [ping](tools/ping/) | Log connectivity using the Windows ping command. |
-| [validate_backup](tools/validate_backup/) | Cache file hashes and write duplicate reports in `_out/backup/`. The script currently stops after the duplicate check. |
-| [yt_down](tools/yt_down/) | Download videos or playlists. Review the preset arguments in `main.py` before running. |
+| [bookmarks](toolbox/bookmarks.py) | Read a Firefox bookmarks export. Set the input filename in the script. |
+| [canteen](toolbox/canteen.py) | Look up canteen menus. |
+| [gmail-attachments](toolbox/gmail_attachments.py) | Download attachments to `_out/gmail/`. Put the Google OAuth client file in `_creds/client_secret.json` before authorising access. |
+| [insta-saved](toolbox/insta_saved.py) | Download saved posts to `_out/instagram/` using a local Firefox session. |
+| [merge-mp4](toolbox/merge_mp4.py) | Merge the configured batch of audio and video tracks. |
+| [pdf-util](toolbox/pdf_util.py) | Assemble the configured PDFs from images. PDF rendering requires Poppler. |
+| [toolbox-ping](toolbox/ping.py) | Log Windows ping timings to `_out/ping/log.txt`. |
+| [validate-backup](toolbox/validate_backup.py) | Cache file hashes and write duplicate reports in `_out/backup/`. |
+| [video-shrink DIRECTORY](toolbox/video_shrink.py) | Shrink MP4 files using FFmpeg. |
+| [yt-down --help](toolbox/yt_down/) | Show video and playlist download options. |
+
+The [scan editors](toolbox/img_scan_edit/) remain individual scripts. Check the
+paths before running them as they can rename files or change metadata in place.
 
 ## Local files
 
@@ -39,6 +44,6 @@ both directories, the ping log and generated backup reports.
 ## Development
 
 ```bash
-poetry run ruff check tools
-poetry run mypy tools
+poetry run ruff check toolbox
+poetry run mypy toolbox
 ```

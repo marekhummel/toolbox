@@ -67,19 +67,24 @@ def use_authenticated_media_requests(loader):
     loader.context.get_raw = MethodType(get_raw_authenticated, loader.context)
 
 
-loader = il.Instaloader(  # type: ignore
-    download_video_thumbnails=False,
-    save_metadata=False,
-    filename_pattern="{date_utc}",
-    post_metadata_txt_pattern="",
-    max_connection_attempts=1,
-    dirname_pattern="_out/instagram/",
-    resume_prefix=None,
-)
+def main():
+    loader = il.Instaloader(  # type: ignore
+        download_video_thumbnails=False,
+        save_metadata=False,
+        filename_pattern="{date_utc}",
+        post_metadata_txt_pattern="",
+        max_connection_attempts=1,
+        dirname_pattern="_out/instagram/",
+        resume_prefix=None,
+    )
 
-# user = login(loader)
-user = import_session(loader)
-use_authenticated_media_requests(loader)
+    # user = login(loader)
+    user = import_session(loader)
+    use_authenticated_media_requests(loader)
 
-print(f"Authenticated as {loader.test_login()}.")
-loader.download_saved_posts()
+    print(f"Authenticated as {loader.test_login()}.")
+    loader.download_saved_posts()
+
+
+if __name__ == "__main__":
+    main()

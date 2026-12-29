@@ -1,7 +1,7 @@
-import os
 import re
 import subprocess
 from datetime import datetime
+from pathlib import Path
 
 
 def ping():
@@ -14,19 +14,17 @@ def ping():
 
     times = " | ".join([f"{name} = {num}ms" for name, num in zip(["Min", "Max", "Avg"], nums)])
     line = f"[{datetime.now()}]:\t{times}"
-    path = os.path.join(os.path.realpath(__file__), "..", "log.txt")
-    with open(path, "r+") as f:
-        content = f.read()
-        f.seek(0, 0)
-        f.write(line + "\n")
-
+    path = Path(__file__).resolve().parents[1] / "_out" / "ping" / "log.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    content = path.read_text() if path.exists() else ""
+    if content:
         diff = datetime.now() - datetime.strptime(
             content.split("\n")[0][1:27], "%Y-%m-%d %H:%M:%S.%f"
         )
         if diff.seconds // 3600 > 5:
-            f.write("\n")
+            line += "\n"
+    path.write_text(line + "\n" + content)
 
-        f.write(content)
 
-
-ping()
+if __name__ == "__main__":
+    ping()

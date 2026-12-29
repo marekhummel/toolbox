@@ -18,8 +18,17 @@ dependencies = [
     "tqdm>=4.70.2,<5",
 ]
 
-[tool.poetry]
-package-mode = false
+[project.scripts]
+bookmarks = "toolbox.bookmarks:main"
+canteen = "toolbox.canteen:main"
+gmail-attachments = "toolbox.gmail_attachments:main"
+insta-saved = "toolbox.insta_saved:main"
+merge-mp4 = "toolbox.merge_mp4:main"
+pdf-util = "toolbox.pdf_util:main"
+toolbox-ping = "toolbox.ping:ping"
+validate-backup = "toolbox.validate_backup:main"
+video-shrink = "toolbox.video_shrink:main"
+yt-down = "toolbox.yt_down.main:main"
 
 [tool.poetry.group.dev.dependencies]
 ruff = "^0.17.8"
@@ -40,7 +49,6 @@ extend-ignore = ["E741", "E731", "SIM102", "UP014"]
 
 [tool.mypy]
 explicit_package_bases = true
-mypy_path = "tools/yt_down"
 exclude = ["_creds/", "_out/"]
 
 [[tool.mypy.overrides]]

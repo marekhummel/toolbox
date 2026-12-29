@@ -5,14 +5,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-PATH = sys.argv[1]  # r"D:\UserFolders\Videos\Valorant"
 MAXSIZE_MB = 40
 
 # --------------------------------
 
 maxsize_b = MAXSIZE_MB * 1000 * 1000
 maxsize_mib = maxsize_b / 1024 / 1024 * 0.98
-directory = Path(PATH)
 
 
 def parse(file: Path):
@@ -53,8 +51,13 @@ def parse(file: Path):
     print(" done")
 
 
-if __name__ == "__main__":
+def main():
+    directory = Path(sys.argv[1])
     print(directory.name)
     for file in list(directory.iterdir()):
         parse(file)
     print("Done with all")
+
+
+if __name__ == "__main__":
+    main()

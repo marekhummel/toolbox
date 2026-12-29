@@ -23,12 +23,17 @@ def parse_tree(tree):
     print("wdf")
 
 
-with open("./firefox-bookmarks-2023-07-05.json", encoding="utf-8") as f:
-    data = json.load(f)
+def main():
+    with open("./firefox-bookmarks-2023-07-05.json", encoding="utf-8") as f:
+        data = json.load(f)
 
-uris = parse_tree(data)
+    uris = parse_tree(data)
 
-longest_title = max([len(u.title) for u in uris])
-with open("./firefox-bookmarks.txt", mode="w+", encoding="utf-8") as f:
-    f.writelines([f"{u.title.ljust(longest_title + 2)}: {u.uri}\n" for u in uris])
-# print(uris)
+    longest_title = max([len(u.title) for u in uris])
+    with open("./firefox-bookmarks.txt", mode="w+", encoding="utf-8") as f:
+        f.writelines([f"{u.title.ljust(longest_title + 2)}: {u.uri}\n" for u in uris])
+    # print(uris)
+
+
+if __name__ == "__main__":
+    main()

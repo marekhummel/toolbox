@@ -297,10 +297,10 @@ def group_files(paths: Iterable[tuple[Path, bool]]) -> dict[str, Any]:
     return root
 
 
-if __name__ == "__main__":
+def main():
     # Start
     start = perf_counter()
-    output_dir = Path(__file__).resolve().parents[2] / "_out" / "backup"
+    output_dir = Path(__file__).resolve().parents[1] / "_out" / "backup"
     output_dir.mkdir(parents=True, exist_ok=True)
     hash_path = output_dir / "hashes.json"
     target_path = output_dir / "not_found.json"
@@ -344,3 +344,7 @@ if __name__ == "__main__":
 
     # Done
     print(perf_counter() - start)
+
+
+if __name__ == "__main__":
+    main()

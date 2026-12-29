@@ -78,7 +78,7 @@ def get_meals(id: int, date: str) -> list[Meal] | None:
     return data
 
 
-if __name__ == "__main__":
+def main():
     canteens = get_canteens()
     assert canteens
     print([c.name for c in canteens])
@@ -94,3 +94,7 @@ if __name__ == "__main__":
     print()
     for meal in meals:
         print("- ", meal.name)
+
+
+if __name__ == "__main__":
+    main()

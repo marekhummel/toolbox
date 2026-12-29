@@ -178,7 +178,7 @@ def _backup_original(file: Path) -> tuple[Path, Path]:
     return orig_file, file
 
 
-if __name__ == "__main__":
+def main():
     root = Path(os.environ["WINHOME"], "OneDrive/Academy/Uni/Bachelor Mathe/Praktikum/Referenzen/")
     # ...
 
@@ -189,3 +189,7 @@ if __name__ == "__main__":
         images_to_pdf(root, files[s - 1 : e - 1], f"Referenz {i + 1}.pdf")
 
     # rotate_pdf(root / "Referenz 2.pdf", 270)
+
+
+if __name__ == "__main__":
+    main()
