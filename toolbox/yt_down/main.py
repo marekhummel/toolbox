@@ -2,6 +2,7 @@ import argparse
 
 from .downloader import download_playlist, download_video
 
+
 def main():
     parser = argparse.ArgumentParser(description="YouTube Downloader")
     group = parser.add_mutually_exclusive_group(required=True)

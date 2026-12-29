@@ -6,6 +6,7 @@ import json
 import os
 import os.path
 import shutil
+import sys
 from collections.abc import Iterable, Iterator
 from fnmatch import fnmatch
 from multiprocessing import Lock
@@ -310,24 +311,24 @@ def main():
     # Check paths
     if os.path.exists(check_path):
         print("Remove check folder")
-        exit(1)
+        sys.exit(1)
 
     # Hash backup
     backup_hashes = get_hashdict(BACKUP_PATH, BACKUP_EXCLUDE, hash_path)
 
     # Check for duplicates in backup
     check_duplicates(hash_path, duplicates_path)
-    exit(0)
+    sys.exit(0)
 
     # -- DATA
     if not DATA_PATH.exists():
         print("Data path does not exist")
-        exit(1)
+        sys.exit(1)
 
     # Single test
     # h = compute_file_hash(DATA_PATH / "test.jpg")
     # print(backup_hashes.get(h))
-    # exit(0)
+    # sys.exit(0)
 
     # Check all
     files = check_data(DATA_PATH, backup_hashes, DATA_IGNORED)

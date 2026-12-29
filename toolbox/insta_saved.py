@@ -79,7 +79,7 @@ def main():
     )
 
     # user = login(loader)
-    user = import_session(loader)
+    import_session(loader)
     use_authenticated_media_requests(loader)
 
     print(f"Authenticated as {loader.test_login()}.")

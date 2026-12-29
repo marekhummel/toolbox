@@ -1,4 +1,5 @@
 import os
+from itertools import pairwise
 from pathlib import Path
 
 from pdf2image import convert_from_path  # type: ignore
@@ -48,7 +49,7 @@ def shorten_pdf(file: Path, remove_pages: list[int]) -> None:
     """remove specific pages from pdf"""
     pdf_writer = PdfWriter()
 
-    pdf_reader = PdfReader(root / file, strict=False)
+    pdf_reader = PdfReader(file, strict=False)
     for i, page in enumerate(pdf_reader.pages):
         if (i + 1) not in remove_pages:
             pdf_writer.add_page(page)
@@ -185,7 +186,7 @@ def main():
     files = [p.name for p in root.glob("*.jpg")]
     splits = [1, 9, 19, 25, 37]
 
-    for i, (s, e) in enumerate(zip(splits, splits[1:])):
+    for i, (s, e) in enumerate(pairwise(splits)):
         images_to_pdf(root, files[s - 1 : e - 1], f"Referenz {i + 1}.pdf")
 
     # rotate_pdf(root / "Referenz 2.pdf", 270)

@@ -1,6 +1,6 @@
 # ruff: noqa: SIM108
 import re
-from functools import lru_cache
+from functools import cache
 from math import sqrt
 from os import listdir
 from os.path import exists, isfile, join
@@ -12,7 +12,7 @@ BORDER_THRESHOLD = 100000
 BORDER_OFFSET = 40
 
 
-@lru_cache(maxsize=None)
+@cache
 def rgb2lab(red, green, blue):
     rgb = []
     for value in [red, green, blue]:
@@ -50,7 +50,7 @@ def avg(l):
     return sum(l) / len(l)
 
 
-@lru_cache(maxsize=None)
+@cache
 def deviation(rgb):
     white = rgb2lab(255, 255, 255)
     other = rgb2lab(*rgb)
