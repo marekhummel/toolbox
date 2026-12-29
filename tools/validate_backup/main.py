@@ -8,14 +8,17 @@ import os.path
 import shutil
 from collections.abc import Iterable, Iterator
 from fnmatch import fnmatch
+from multiprocessing import Lock
 from pathlib import Path
 from time import perf_counter
 from typing import Any
 
 # Check what files in DATA_PATH (excluding IGNORED) are already present in BACKUP_PATH
-DATA_PATH = Path(r"$WINHOME/Downloads/Bilder")
-BACKUP_PATH = Path(r"$WINHOME/OneDrive/Pictures")
-IGNORED = [
+WINHOME = os.path.expandvars("$WINHOME")
+BACKUP_PATH = Path(rf"{WINHOME}/OneDrive/Pictures")
+BACKUP_EXCLUDE = ["Misc/Selected NZ", "Scan/Mama"]
+DATA_PATH = Path(rf"{WINHOME}/Downloads/Dropbox")
+DATA_IGNORED = [
     "**/Thumbs.db",
     "**/.hps-metadata",
     "**/mxfilerelatedcache.mxc2",
@@ -25,22 +28,29 @@ IGNORED = [
 ]
 
 
-def get_file_iterator(root: Path) -> Iterator[Path]:
-    return (Path(currentpath) / f for currentpath, _, files in os.walk(root) for f in files)
+def get_file_iterator(root: Path, exclude: list[str]) -> Iterator[Path]:
+    for currentpath, _, files in root.walk():
+        p = Path(currentpath)
+        if any(str(p.relative_to(root)).startswith(e) for e in exclude):
+            continue
+        for f in files:
+            yield p / f
 
 
-def get_hashdict(file_path: Path, hashlist_path: Path) -> dict[str | None, Path]:
+def get_hashdict(
+    file_path: Path, exclude: list[str], hashlist_path: Path
+) -> dict[str | None, Path]:
     print(f"Update hashdict of {file_path}")
-    all_files = list(get_file_iterator(file_path))
+    all_files = list(get_file_iterator(file_path, exclude))
 
     hashlist: dict[Path, str | None] = {}
     if hashlist_path.exists():
         with hashlist_path.open("r") as f:
             hashes = json.load(f)
-            hashlist = {Path(p): h for p, h in hashes.items()}
+            hashlist = {p: hashes.get(str(p)) for p in all_files}
 
     with cf.ProcessPoolExecutor() as executor:
-        new_files = set(all_files) - set(hashlist.keys())
+        new_files = [file for file, file_hash in hashlist.items() if file_hash is None]
         for file, file_hash in zip(new_files, executor.map(compute_file_hash, new_files)):
             hashlist[file] = file_hash
 
@@ -49,6 +59,43 @@ def get_hashdict(file_path: Path, hashlist_path: Path) -> dict[str | None, Path]
         json.dump({str(p): h for p, h in hashlist.items()}, f)
 
     return {v: k for k, v in hashlist.items()}
+
+
+def check_duplicates(hashlist_path: Path, output_path: Path) -> dict[str, list[str]]:
+    """
+    Find duplicate files by hash and save to JSON.
+    Returns a dict mapping hashes to lists of file paths that share that hash.
+    """
+    print(f"Checking for duplicates in {hashlist_path}")
+
+    if not hashlist_path.exists():
+        print(f"Hashlist not found: {hashlist_path}")
+        return {}
+
+    # Load the hashlist
+    with hashlist_path.open("r") as f:
+        hashes = json.load(f)
+
+    # Group files by hash
+    hash_to_files: dict[str, list[str]] = {}
+    for file_path, file_hash in hashes.items():
+        if file_hash is None:
+            continue
+        if file_hash not in hash_to_files:
+            hash_to_files[file_hash] = []
+        hash_to_files[file_hash].append(file_path)
+
+    # Filter to only keep duplicates (hashes with more than one file)
+    duplicates = {h: files for h, files in hash_to_files.items() if len(files) > 1}
+
+    total_duplicate_files = sum(len(files) for files in duplicates.values())
+    print(f"Found {len(duplicates)} duplicate hashes affecting {total_duplicate_files} files")
+
+    # Save to JSON
+    with output_path.open("w", encoding="utf-8") as f:
+        json.dump(duplicates, f, indent=4, separators=(", ", ": "), sort_keys=True)
+
+    return duplicates
 
 
 def compute_file_hash(file: Path) -> str | None:
@@ -79,6 +126,7 @@ def check_data(
 ) -> list[Path]:
     print("Check files")
 
+    lock = Lock()
     total = 0
     not_found = []
     not_found_count = 0
@@ -88,13 +136,12 @@ def check_data(
 
             # Check if current directory should be ignored
             if should_ignore(current_path_obj, data_path, ignored):
-                # print(f" - {current_path_obj.relative_to(data_path)} is skipped")
+                print(f" - {current_path_obj.relative_to(data_path)} is skipped")
                 continue
 
             # Filter out ignored files
             fullfiles = [Path(currentpath) / f for f in files]
             fullfiles = [f for f in fullfiles if not should_ignore(f, data_path, ignored)]
-            total += len(fullfiles)
 
             hashed_files = [
                 (f, h)
@@ -103,12 +150,14 @@ def check_data(
             ]
             current_not_found = [f for f, file_hash in hashed_files if file_hash not in hashdict]
 
-            not_found_count += len(current_not_found)
-            if len(current_not_found) == len(hashed_files) and current_not_found:
-                # not_found.append(f"{currentpath}\\*.*")
-                not_found.append(Path(currentpath))
-            else:
-                not_found.extend(current_not_found)
+            with lock:
+                total += len(fullfiles)
+                not_found_count += len(current_not_found)
+                if len(current_not_found) == len(hashed_files) and current_not_found:
+                    # not_found.append(f"{currentpath}\\*.*")
+                    not_found.append(Path(currentpath))
+                else:
+                    not_found.extend(current_not_found)
 
     print(f"{not_found_count} of {total} files not found.")
     return not_found
@@ -253,6 +302,7 @@ if __name__ == "__main__":
     start = perf_counter()
     hash_path = Path(r"./tools/validate_backup/hashes.json")
     target_path = Path(r"./tools/validate_backup/not_found.json")
+    duplicates_path = Path(r"./tools/validate_backup/backup_dups.json")
     check_path = Path(r"./tools/validate_backup/check/")
 
     # Check paths
@@ -261,7 +311,16 @@ if __name__ == "__main__":
         exit(1)
 
     # Hash backup
-    backup_hashes = get_hashdict(BACKUP_PATH, hash_path)
+    backup_hashes = get_hashdict(BACKUP_PATH, BACKUP_EXCLUDE, hash_path)
+
+    # Check for duplicates in backup
+    check_duplicates(hash_path, duplicates_path)
+    exit(0)
+
+    # -- DATA
+    if not DATA_PATH.exists():
+        print("Data path does not exist")
+        exit(1)
 
     # Single test
     # h = compute_file_hash(DATA_PATH / "test.jpg")
@@ -269,7 +328,7 @@ if __name__ == "__main__":
     # exit(0)
 
     # Check all
-    files = check_data(DATA_PATH, backup_hashes, IGNORED)
+    files = check_data(DATA_PATH, backup_hashes, DATA_IGNORED)
 
     # Copy not found
     # copy_not_found(DATA_PATH, files, check_path)
