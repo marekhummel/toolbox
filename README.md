@@ -9,7 +9,7 @@ Install Python 3.14 and Poetry 2.2 or later. Run these commands from the reposit
 ```bash
 poetry env use 3.14
 poetry install
-poetry run yt-down --help
+poetry run socialmedia --help
 ```
 
 Run commands from the repository root so relative paths resolve correctly.
@@ -25,13 +25,12 @@ Prefix each command with `poetry run`.
 | [bookmarks](toolbox/bookmarks.py) | Read a Firefox bookmarks export. Set the input filename in the script. |
 | [canteen](toolbox/canteen.py) | Look up canteen menus. |
 | [gmail-attachments](toolbox/gmail_attachments.py) | Download attachments to `_out/gmail/`. Put the Google OAuth client file in `_creds/client_secret.json` before authorising access. |
-| [insta-saved](toolbox/insta_saved.py) | Download saved posts to `_out/instagram/` using a local Firefox session. |
 | [merge-mp4](toolbox/merge_mp4.py) | Merge the configured batch of audio and video tracks. |
 | [pdf-util](toolbox/pdf_util.py) | Assemble the configured PDFs from images. PDF rendering requires Poppler. |
+| [socialmedia](toolbox/socialmedia.py) | Download Instagram saved posts, X bookmarks and YouTube videos or playlists to `_out/socialmedia/`. Sign in with Firefox. YouTube uses Deno and FFmpeg. |
 | [toolbox-ping](toolbox/ping.py) | Log Windows ping timings to `_out/ping/log.txt`. |
 | [validate-backup](toolbox/validate_backup.py) | Cache file hashes and write duplicate reports in `_out/backup/`. |
 | [video-shrink DIRECTORY](toolbox/video_shrink.py) | Shrink MP4 files using FFmpeg. |
-| [yt-down --help](toolbox/yt_down/) | Show video and playlist download options. |
 
 The [scan editors](toolbox/img_scan_edit/) remain individual scripts. Check the
 paths before running them as they can rename files or change metadata in place.
