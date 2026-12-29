@@ -14,5 +14,3 @@ firefox-bookmarks.txt
 client_secret.json
 gmail_token.json
 tools/ping/log.txt
-tools/validate_backup/*.json
-tools/validate_backup/check/

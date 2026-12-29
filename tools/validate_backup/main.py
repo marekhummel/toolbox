@@ -300,10 +300,12 @@ def group_files(paths: Iterable[tuple[Path, bool]]) -> dict[str, Any]:
 if __name__ == "__main__":
     # Start
     start = perf_counter()
-    hash_path = Path(r"./tools/validate_backup/hashes.json")
-    target_path = Path(r"./tools/validate_backup/not_found.json")
-    duplicates_path = Path(r"./tools/validate_backup/backup_dups.json")
-    check_path = Path(r"./tools/validate_backup/check/")
+    output_dir = Path(__file__).resolve().parents[2] / "_out" / "backup"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    hash_path = output_dir / "hashes.json"
+    target_path = output_dir / "not_found.json"
+    duplicates_path = output_dir / "backup_dups.json"
+    check_path = output_dir / "check"
 
     # Check paths
     if os.path.exists(check_path):

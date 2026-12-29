@@ -28,7 +28,7 @@ the scan editors can rename files or change metadata in place.
 | [merge_mp4.py](tools/merge_mp4.py) and [video_shrink.py](tools/video_shrink.py) | Merge audio and video or reduce video size. Install FFmpeg on your PATH. |
 | [pdf_util.py](tools/pdf_util.py) | Manipulate PDFs and images. PDF rendering requires Poppler. |
 | [ping](tools/ping/) | Log connectivity using the Windows ping command. |
-| [validate_backup](tools/validate_backup/) | Compare backups and generate local hash and duplicate reports. |
+| [validate_backup](tools/validate_backup/) | Cache file hashes and write duplicate reports in `_out/backup/`. The script currently stops after the duplicate check. |
 | [yt_down](tools/yt_down/) | Download videos or playlists. Review the preset arguments in `main.py` before running. |
 
 ## Local files
