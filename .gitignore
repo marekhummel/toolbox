@@ -11,6 +11,4 @@ _out/
 
 firefox-bookmarks-*.json
 firefox-bookmarks.txt
-client_secret.json
-gmail_token.json
 dist/

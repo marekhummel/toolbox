@@ -180,14 +180,11 @@ def _backup_original(file: Path) -> tuple[Path, Path]:
 
 
 def main():
-    root = Path(os.environ["WINHOME"], "OneDrive/Academy/Uni/Bachelor Mathe/Praktikum/Referenzen/")
+    root = Path(os.environ["WINHOME"], "Downloads/socialmedia/instagram")
     # ...
 
     files = [p.name for p in root.glob("*.jpg")]
-    splits = [1, 9, 19, 25, 37]
-
-    for i, (s, e) in enumerate(pairwise(splits)):
-        images_to_pdf(root, files[s - 1 : e - 1], f"Referenz {i + 1}.pdf")
+    images_to_pdf(root, files, "merged.pdf")
 
     # rotate_pdf(root / "Referenz 2.pdf", 270)
 
